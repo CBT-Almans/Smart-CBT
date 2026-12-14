@@ -153,7 +153,6 @@
 
     <!-- Area Pengerjaan Soal -->
     <main id="siswa-exam-area" class="hidden-section flex-1 max-w-2xl w-full mx-auto p-3 sm:p-5 flex flex-col justify-between gap-3">
-      <!-- Info Siswa & Progres -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 px-4 py-3 flex items-center justify-between">
         <div>
           <p id="siswa-nama-header" class="text-xs sm:text-sm font-extrabold text-slate-800">Nama Siswa</p>
@@ -165,18 +164,15 @@
         </div>
       </div>
 
-      <!-- Kartu Soal -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 flex-1">
         <div id="soal-teks" class="text-sm sm:text-base leading-relaxed text-slate-900 font-bold whitespace-pre-line mb-5"></div>
         <div id="soal-opsi-container" class="space-y-2.5"></div>
       </div>
 
-      <!-- Navigasi Nomor Soal -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5">
         <div id="navigasi-nomor-grid" class="grid grid-cols-8 sm:grid-cols-10 gap-1.5 max-h-32 overflow-y-auto p-0.5"></div>
       </div>
 
-      <!-- Tombol Navigasi Bawah -->
       <div class="space-y-2 pb-3">
         <div class="grid grid-cols-2 gap-2.5">
           <button onclick="prevSoal()" id="btn-prev" class="py-3 px-4 rounded-xl bg-white border border-slate-300 text-slate-700 font-bold text-xs sm:text-sm shadow-sm active:scale-95 transition">
@@ -234,16 +230,12 @@
   </section>
 
   <!-- =========================================================
-       3. DASHBOARD ADMIN & PENGAWAS (DESAIN SIDEBAR KIRI MODERN)
+       3. DASHBOARD ADMIN & PENGAWAS (SESUAI REFERENSI DESAIN)
        ========================================================= -->
   <section id="view-dashboard" class="hidden-section min-h-screen flex flex-col bg-[#f3f6fa]">
     <!-- Top Header Bar -->
     <header class="no-print bg-[#1e293b] text-white px-4 lg:px-6 h-16 shadow-md sticky top-0 z-40 flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <!-- Tombol Menu Mobile -->
-        <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-        </button>
         <div class="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center font-extrabold text-sm shadow">
           CBT
         </div>
@@ -256,15 +248,15 @@
       </div>
 
       <div class="flex items-center gap-4">
-        <div class="hidden md:flex items-center gap-2 text-xs text-slate-300 bg-slate-800/80 px-3 py-1.5 rounded-full border border-slate-700">
+        <div class="hidden md:flex items-center gap-2 text-xs text-slate-300 bg-slate-800/80 px-3.5 py-1.5 rounded-full border border-slate-700">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
           <span>Server Status: <strong class="text-emerald-400">ONLINE</strong></span>
           <span class="text-slate-500">•</span>
           <span id="header-koneksi-count">0 Siswa Terdaftar</span>
         </div>
-        <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-3">
           <div class="text-right hidden sm:block">
-            <p id="dash-user-name" class="text-xs font-bold text-white leading-tight">Admin / Proktor</p>
+            <p id="dash-user-name" class="text-xs font-bold text-white leading-tight">Admin / Proktor Utama</p>
             <p id="dash-user-role" class="text-[11px] text-slate-400">Server Kelas VII / X</p>
           </div>
           <button onclick="logout()" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-sm transition">
@@ -274,133 +266,212 @@
       </div>
     </header>
 
-    <!-- Layout Wrapper: Sidebar Kiri + Konten Kanan -->
-    <div class="flex-1 flex relative">
-      <!-- Sidebar Kiri Gelap -->
-      <aside id="dashboard-sidebar" class="no-print fixed lg:static inset-y-0 left-0 z-30 w-64 bg-[#243042] text-slate-300 flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0 pt-16 lg:pt-0 shadow-xl lg:shadow-none">
-        <div class="p-3.5 space-y-1.5 overflow-y-auto">
-          <p class="px-3 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Menu Utama</p>
+    <!-- Layout Wrapper: Sidebar Kiri Selalu Terlihat + Konten Utama Kanan -->
+    <div class="flex-1 flex flex-col md:flex-row">
+      <!-- Sidebar Kiri Gelap (Responsif: Bar Horizontal di HP, Sidebar Vertikal di Layar Medium/Desktop) -->
+      <aside id="dashboard-sidebar" class="no-print w-full md:w-64 flex-shrink-0 bg-[#243042] text-slate-300 flex flex-col justify-between shadow-lg">
+        <div class="p-3 flex md:flex-col gap-1.5 overflow-x-auto md:overflow-visible">
+          <button onclick="bukaTabDashboard('utama')" id="tab-btn-utama" class="dash-tab flex-shrink-0 flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-sm transition">
+            <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+            <span>Dashboard Utama</span>
+          </button>
 
-          <button onclick="bukaTabDashboard('monitoring')" id="tab-btn-monitoring" class="dash-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-sm transition">
+          <button onclick="bukaTabDashboard('monitoring')" id="tab-btn-monitoring" class="dash-tab flex-shrink-0 flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-700/60 hover:text-white transition">
             <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
             <span>Monitoring Siswa (Live)</span>
           </button>
 
-          <button onclick="bukaTabDashboard('soal')" id="tab-btn-soal" class="dash-tab admin-only w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-700/60 hover:text-white transition">
+          <button onclick="bukaTabDashboard('soal')" id="tab-btn-soal" class="dash-tab admin-only flex-shrink-0 flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-700/60 hover:text-white transition">
             <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
-            <span>Konverter Word & Bank Soal</span>
+            <span>Konverter Word ke JSON</span>
           </button>
 
-          <button onclick="bukaTabDashboard('pengguna')" id="tab-btn-pengguna" class="dash-tab admin-only w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-700/60 hover:text-white transition">
+          <button onclick="bukaTabDashboard('banksoal')" id="tab-btn-banksoal" class="dash-tab admin-only flex-shrink-0 flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-700/60 hover:text-white transition">
+            <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+            <span>Bank Soal & Mapel</span>
+          </button>
+
+          <button onclick="bukaTabDashboard('pengguna')" id="tab-btn-pengguna" class="dash-tab admin-only flex-shrink-0 flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-700/60 hover:text-white transition">
             <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-            <span>Data Siswa & Pengawas</span>
+            <span>Data Siswa & Kelas</span>
           </button>
 
-          <button onclick="bukaTabDashboard('nilai')" id="tab-btn-nilai" class="dash-tab admin-only w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-700/60 hover:text-white transition">
+          <button onclick="bukaTabDashboard('nilai')" id="tab-btn-nilai" class="dash-tab admin-only flex-shrink-0 flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-700/60 hover:text-white transition">
             <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
             <span>Rekap Nilai Excel</span>
           </button>
 
-          <p class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Administrasi Ujian</p>
-
-          <button onclick="bukaTabDashboard('administrasi')" id="tab-btn-administrasi" class="dash-tab admin-only w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-700/60 hover:text-white transition">
+          <button onclick="bukaTabDashboard('administrasi')" id="tab-btn-administrasi" class="dash-tab admin-only flex-shrink-0 flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-700/60 hover:text-white transition">
             <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-            <span>Cetak Kartu, Hadir & BA</span>
+            <span>Cetak Kartu & Berita Acara</span>
           </button>
 
-          <button onclick="bukaTabDashboard('identitas')" id="tab-btn-identitas" class="dash-tab admin-only w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-700/60 hover:text-white transition">
+          <button onclick="bukaTabDashboard('identitas')" id="tab-btn-identitas" class="dash-tab admin-only flex-shrink-0 flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-700/60 hover:text-white transition">
             <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-            <span>Identitas Sekolah & Kop</span>
+            <span>Pengaturan Server & Kop</span>
           </button>
         </div>
 
-        <div class="p-4 border-t border-slate-700/80 text-[11px] text-slate-400">
+        <div class="hidden md:block p-4 border-t border-slate-700/80 text-[11px] text-slate-400">
           <p class="font-bold text-slate-200">Arsitektur 3 Server Gratis</p>
           <p class="mt-0.5">Kapasitas Optimal: 800+ Siswa</p>
         </div>
       </aside>
 
       <!-- Area Kerja Utama Kanan -->
-      <main class="flex-1 p-4 sm:p-6 lg:p-7 max-w-full overflow-x-hidden space-y-6">
+      <main class="flex-1 p-4 sm:p-6 max-w-full overflow-x-hidden space-y-5">
 
         <!-- Baris Pemilih Server Kelas VII/X • VIII/XI • IX/XII -->
-        <div id="admin-server-switcher" class="no-print flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <button onclick="gantiServerDashboard('VII_X')" id="srv-btn-VII_X" class="px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition shadow-sm">
-              <span>🗄️</span> <span>Server Kelas VII / X</span>
-            </button>
-            <button onclick="gantiServerDashboard('VIII_XI')" id="srv-btn-VIII_XI" class="px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition shadow-sm">
-              <span>🗄️</span> <span>Server Kelas VIII / XI</span>
-            </button>
-            <button onclick="gantiServerDashboard('IX_XII')" id="srv-btn-IX_XII" class="px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition shadow-sm">
-              <span>🗄️</span> <span>Server Kelas IX / XII</span>
-            </button>
-          </div>
-          <span id="badge-mapel-aktif-bar" class="text-xs font-semibold px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 shadow-sm">
-            Mapel Aktif: Memuat...
-          </span>
+        <div id="admin-server-switcher" class="no-print flex flex-wrap items-center gap-2.5">
+          <button onclick="gantiServerDashboard('VII_X')" id="srv-btn-VII_X" class="px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition shadow-sm">
+            <span>🗄️</span> <span>Server Kelas VII / X</span>
+          </button>
+          <button onclick="gantiServerDashboard('VIII_XI')" id="srv-btn-VIII_XI" class="px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition shadow-sm">
+            <span>🗄️</span> <span>Server Kelas VIII / XI</span>
+          </button>
+          <button onclick="gantiServerDashboard('IX_XII')" id="srv-btn-IX_XII" class="px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition shadow-sm">
+            <span>🗄️</span> <span>Server Kelas IX / XII</span>
+          </button>
         </div>
 
-        <!-- TAB 1: MONITORING SISWA LIVE -->
-        <div id="tab-monitoring" class="space-y-5">
-          <!-- 4 Kartu Statistik Atas -->
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-sm">
-              <span class="text-xs font-medium text-slate-500">Total Siswa Server Ini</span>
-              <p id="stat-total" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1.5">0</p>
+        <!-- 5 KARTU STATISTIK ATAS (SESUAI REFERENSI GAMBAR) -->
+        <div id="stats-row-cards" class="no-print grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3.5">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-sm">
+            <span class="text-xs font-medium text-slate-500">Total Siswa Terdaftar</span>
+            <p id="stat-total" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-sm flex items-start justify-between">
+            <div>
+              <span class="text-xs font-medium text-slate-500">Sedang Mengerjakan</span>
+              <p id="stat-mengerjakan" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p>
             </div>
-            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-sm flex items-start justify-between">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 mt-1"></span>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-sm flex items-start justify-between">
+            <div>
+              <span class="text-xs font-medium text-slate-500">Terkunci / Melanggar</span>
+              <p id="stat-terkunci" class="text-2xl font-extrabold text-red-600 mt-1">0</p>
+            </div>
+            <span class="w-2.5 h-2.5 rounded-full bg-red-500 mt-1"></span>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-sm flex items-start justify-between">
+            <div>
+              <span class="text-xs font-medium text-slate-500">Selesai Ujian</span>
+              <p id="stat-selesai" class="text-2xl font-extrabold text-blue-600 mt-1">0</p>
+            </div>
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-500 mt-1"></span>
+          </div>
+          <div class="col-span-2 sm:col-span-1 bg-white p-4 rounded-2xl border border-slate-200/90 shadow-sm flex items-start justify-between">
+            <div class="min-w-0">
+              <span class="text-xs font-medium text-slate-500">Mapel Sesi Aktif:</span>
+              <p id="stat-mapel-aktif" class="text-sm font-extrabold text-slate-900 mt-1.5 truncate">Belum Ada</p>
+            </div>
+            <button onclick="muatSemuaDataDashboard()" title="Refresh Data" class="text-slate-400 hover:text-blue-600 text-base font-bold ml-2">↻</button>
+          </div>
+        </div>
+
+        <!-- AREA UTAMA: GABUNGAN KONVERTER WORD (KIRI) & MONITORING LIVE (KANAN) -->
+        <div id="grid-utama-workspace" class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+          <!-- KOLOM KIRI (4 KOLOM): KONVERTER WORD KE JSON -->
+          <div id="panel-konverter-word" class="admin-only xl:col-span-4 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm space-y-4">
+            <div class="flex items-start justify-between gap-2">
               <div>
-                <span class="text-xs font-medium text-slate-500">Sedang Mengerjakan</span>
-                <p id="stat-mengerjakan" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1.5">0</p>
+                <h2 class="text-sm font-extrabold text-slate-900 leading-snug">Konverter Word ke JSON (Unggah Soal .docx)</h2>
               </div>
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 mt-1"></span>
+              <button onclick="downloadTemplateWordTeks()" class="text-[11px] font-bold text-blue-600 hover:underline flex-shrink-0">
+                Format Soal
+              </button>
             </div>
-            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-sm flex items-start justify-between">
+
+            <div class="grid grid-cols-2 gap-2.5">
               <div>
-                <span class="text-xs font-medium text-slate-500">Terkunci / Melanggar</span>
-                <p id="stat-terkunci" class="text-2xl sm:text-3xl font-extrabold text-red-600 mt-1.5">0</p>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Kode Mapel</label>
+                <input type="text" id="soal-kode" placeholder="Mis: IPA-7" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs uppercase font-semibold" />
               </div>
-              <span class="w-2.5 h-2.5 rounded-full bg-red-500 mt-1"></span>
-            </div>
-            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-sm flex items-start justify-between">
               <div>
-                <span class="text-xs font-medium text-slate-500">Selesai Ujian</span>
-                <p id="stat-selesai" class="text-2xl sm:text-3xl font-extrabold text-blue-600 mt-1.5">0</p>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Durasi (Menit)</label>
+                <input type="number" id="soal-durasi" value="60" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
               </div>
-              <span class="w-2.5 h-2.5 rounded-full bg-blue-500 mt-1"></span>
+              <div class="col-span-2">
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Mata Pelajaran</label>
+                <input type="text" id="soal-nama-mapel" placeholder="Contoh: Ujian IPA Terpadu" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              </div>
             </div>
+
+            <div class="flex items-center gap-4 text-[11px]">
+              <label class="flex items-center gap-1.5 font-medium text-slate-700">
+                <input type="checkbox" id="soal-acak-nomor" checked class="rounded text-blue-600" /> Acak Soal
+              </label>
+              <label class="flex items-center gap-1.5 font-medium text-slate-700">
+                <input type="checkbox" id="soal-acak-opsi" checked class="rounded text-blue-600" /> Acak Opsi A-D
+              </label>
+            </div>
+
+            <!-- Dropzone Upload Docx -->
+            <div class="border-2 border-dashed border-slate-300 hover:border-blue-500 bg-slate-50/70 rounded-2xl p-6 text-center transition">
+              <input type="file" id="input-file-docx" accept=".docx" onchange="prosesFileWord(event)" class="hidden" />
+              <label for="input-file-docx" class="cursor-pointer block space-y-2">
+                <div class="w-10 h-10 rounded-xl bg-slate-200/80 text-slate-600 font-extrabold text-sm flex items-center justify-center mx-auto border border-slate-300">W</div>
+                <p class="text-xs font-medium text-slate-600 leading-relaxed">
+                  Seret file soal <strong class="text-slate-800">.docx</strong> di sini atau klik untuk pilih file
+                </p>
+                <span class="inline-block px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-[11px] font-bold">
+                  Soal Teks Murni (Auto-JSON)
+                </span>
+              </label>
+            </div>
+
+            <!-- Indikator Hasil Verifikasi Soal -->
+            <div class="space-y-2 pt-1">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-500 font-medium">Format Terverifikasi:</span>
+                <button id="btn-unduh-json-kecil" onclick="downloadJsonSoal()" class="hidden text-blue-600 font-bold hover:underline">Unduh .json</button>
+              </div>
+              <p id="hasil-parse-info" class="text-xs font-extrabold text-slate-800">0 Soal Pilihan Ganda</p>
+              <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+                <div id="progress-parse-bar" class="h-full bg-blue-600 transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <button onclick="simpanPaketSoalKeDatabase()" id="btn-simpan-ke-server"
+              class="w-full py-3 rounded-xl bg-slate-100 hover:bg-blue-600 text-slate-800 hover:text-white border border-slate-300 hover:border-blue-600 font-bold text-xs transition shadow-sm">
+              Simpan ke Server Kelas VII / X
+            </button>
           </div>
 
-          <!-- Tabel Monitoring Siswa Live -->
-          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
-            <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 class="text-sm sm:text-base font-extrabold text-slate-800">Monitoring Siswa Live — Server <span id="judul-server-monitor">Kelas VII / X</span></h2>
-                <p class="text-xs text-slate-500 mt-0.5">Pantau status ujian peserta, buka kunci pelanggaran, atau paksa selesai.</p>
+          <!-- KOLOM KANAN (8 KOLOM): MONITORING SISWA LIVE -->
+          <div id="panel-monitoring-live" class="xl:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-100 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-sm sm:text-base font-extrabold text-slate-900">
+                  Monitoring Siswa Live - Server <span id="judul-server-monitor">Kelas VII / X</span>
+                </h2>
+                <button onclick="muatDataMonitoring()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+                  Refresh Live
+                </button>
               </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <input type="text" id="cari-siswa-monitor" onkeyup="renderTabelMonitoring()" placeholder="Cari Username / Nama..."
-                  class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                <select id="filter-ruang-monitor" onchange="renderTabelMonitoring()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+
+              <div class="flex flex-wrap items-center justify-between gap-2.5">
+                <input type="text" id="cari-siswa-monitor" onkeyup="renderTabelMonitoring()" placeholder="🔍 Cari NISN / Nama / Ruang..."
+                  class="flex-1 min-w-[200px] max-w-sm px-3.5 py-2 rounded-xl border border-slate-300 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <select id="filter-ruang-monitor" onchange="renderTabelMonitoring()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
                   <option value="">Semua Ruang</option>
                 </select>
-                <button onclick="muatDataMonitoring()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm">
-                  Refresh
-                </button>
               </div>
             </div>
 
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr class="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-bold text-[11px] uppercase">
+                  <tr class="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-bold text-[11px]">
+                    <th class="p-3.5">No</th>
                     <th class="p-3.5">Username</th>
                     <th class="p-3.5">Nama Siswa</th>
                     <th class="p-3.5">Kelas / Ruang</th>
                     <th class="p-3.5">Pelanggaran</th>
                     <th class="p-3.5">Status</th>
-                    <th class="p-3.5 text-right">Aksi Pengawas</th>
+                    <th class="p-3.5 text-right">Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="tbody-monitoring" class="divide-y divide-slate-100"></tbody>
@@ -409,77 +480,19 @@
           </div>
         </div>
 
-        <!-- TAB 2: KONVERTER WORD KE JSON & BANK SOAL -->
-        <div id="tab-soal" class="hidden-section space-y-5">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <!-- Kartu Konverter Word (.docx) -->
-            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm space-y-4">
-              <div class="flex items-center justify-between">
-                <h2 class="text-sm font-extrabold text-slate-800">Konverter Word ke JSON (.docx)</h2>
-                <button onclick="downloadTemplateWordTeks()" class="text-xs font-bold text-blue-600 hover:underline">
-                  Panduan Format
-                </button>
-              </div>
-
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Mapel</label>
-                  <input type="text" id="soal-kode" placeholder="Mis: IPA-7" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs uppercase font-semibold" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Durasi (Menit)</label>
-                  <input type="number" id="soal-durasi" value="60" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
-                </div>
-                <div class="col-span-2">
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Mata Pelajaran</label>
-                  <input type="text" id="soal-nama-mapel" placeholder="Contoh: Ilmu Pengetahuan Alam (IPA)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-                </div>
-              </div>
-
-              <div class="flex items-center gap-4 text-xs">
-                <label class="flex items-center gap-1.5 font-medium text-slate-700">
-                  <input type="checkbox" id="soal-acak-nomor" checked class="rounded text-blue-600" /> Acak Nomor Soal
-                </label>
-                <label class="flex items-center gap-1.5 font-medium text-slate-700">
-                  <input type="checkbox" id="soal-acak-opsi" checked class="rounded text-blue-600" /> Acak Opsi A-D
-                </label>
-              </div>
-
-              <!-- Dropzone Upload Docx -->
-              <div class="border-2 border-dashed border-slate-300 hover:border-blue-500 bg-slate-50/80 rounded-2xl p-6 text-center transition">
-                <input type="file" id="input-file-docx" accept=".docx" onchange="prosesFileWord(event)" class="hidden" />
-                <label for="input-file-docx" class="cursor-pointer block space-y-1.5">
-                  <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 font-extrabold text-sm flex items-center justify-center mx-auto">W</div>
-                  <p class="text-xs font-bold text-slate-700">Klik untuk pilih file soal <span class="text-blue-600">.docx</span></p>
-                  <span class="inline-block px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-bold">Soal Teks Murni (Auto-JSON)</span>
-                </label>
-              </div>
-
-              <!-- Preview Hasil Konversi -->
-              <div id="preview-konversi-box" class="hidden space-y-2.5 pt-1">
-                <div class="flex items-center justify-between text-xs">
-                  <span class="font-bold text-emerald-700" id="hasil-parse-info">0 Soal Terverifikasi</span>
-                  <button onclick="downloadJsonSoal()" class="text-blue-600 font-bold hover:underline">Unduh .json</button>
-                </div>
-                <textarea id="preview-json-text" rows="5" readonly class="w-full p-2.5 rounded-xl bg-slate-900 text-emerald-400 font-mono text-[11px]"></textarea>
-                <button onclick="simpanPaketSoalKeDatabase()" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm">
-                  Simpan ke Server Aktif
-                </button>
-              </div>
+        <!-- TAB KHUSUS: BANK SOAL & AKTIVASI MAPEL -->
+        <div id="tab-banksoal" class="hidden-section bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-900">Bank Soal & Pengaturan Mapel Aktif</h2>
+              <p class="text-xs text-slate-500">Klik tombol <strong>Aktifkan</strong> pada mata pelajaran yang akan diujikan di server ini.</p>
             </div>
-
-            <!-- Daftar Paket Soal -->
-            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm space-y-3">
-              <div>
-                <h2 class="text-sm font-extrabold text-slate-800">Bank Soal Tersimpan di Server Ini</h2>
-                <p class="text-xs text-slate-500">Klik tombol <strong>Aktifkan</strong> pada mata pelajaran yang sedang diujikan.</p>
-              </div>
-              <div id="list-paket-soal" class="space-y-2.5 max-h-[480px] overflow-y-auto"></div>
-            </div>
+            <button onclick="bukaTabDashboard('soal')" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">+ Unggah Soal Word Baru</button>
           </div>
+          <div id="list-paket-soal" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </div>
 
-        <!-- TAB 3: DATA SISWA & PENGAWAS -->
+        <!-- TAB KHUSUS: DATA SISWA & PENGAWAS -->
         <div id="tab-pengguna" class="hidden-section space-y-5">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm space-y-4">
@@ -535,7 +548,7 @@
           </div>
         </div>
 
-        <!-- TAB 4: REKAP & DOWNLOAD NILAI -->
+        <!-- TAB KHUSUS: REKAP & DOWNLOAD NILAI -->
         <div id="tab-nilai" class="hidden-section bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -570,7 +583,7 @@
           </div>
         </div>
 
-        <!-- TAB 5: CETAK KARTU UJIAN, DAFTAR HADIR & BERITA ACARA -->
+        <!-- TAB KHUSUS: CETAK KARTU UJIAN, DAFTAR HADIR & BERITA ACARA -->
         <div id="tab-administrasi" class="hidden-section space-y-4">
           <div class="no-print bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm space-y-4">
             <h2 class="text-sm font-extrabold text-slate-800">Generator Dokumen Administrasi Ujian (Otomatis Kop Sekolah)</h2>
@@ -613,7 +626,7 @@
           </div>
         </div>
 
-        <!-- TAB 6: IDENTITAS SEKOLAH & KOP -->
+        <!-- TAB KHUSUS: IDENTITAS SEKOLAH & KOP -->
         <div id="tab-identitas" class="hidden-section bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm max-w-3xl">
           <h2 class="text-sm font-extrabold text-slate-800 mb-1">Pengaturan Identitas Sekolah & Kop Dokumen</h2>
           <p class="text-xs text-slate-500 mb-5">Data ini otomatis digunakan pada kop Kartu Ujian, Daftar Hadir, dan Berita Acara.</p>
@@ -1188,13 +1201,8 @@
     }
 
     // -----------------------------------------------------------
-    // 3. DASHBOARD ADMIN & PENGAWAS (SIDEBAR KIRI MODERN)
+    // 3. DASHBOARD ADMIN & PENGAWAS (SIDEBAR & 2-KOLOM WORKSPACE)
     // -----------------------------------------------------------
-    function toggleMobileSidebar() {
-      const sb = document.getElementById("dashboard-sidebar");
-      sb.classList.toggle("-translate-x-full");
-    }
-
     async function masukHalamanDashboard() {
       document.getElementById("view-login").classList.add("hidden-section");
       document.getElementById("view-dashboard").classList.remove("hidden-section");
@@ -1206,9 +1214,11 @@
       if (!isAdmin) {
         document.getElementById("admin-server-switcher").classList.add("hidden");
         document.querySelectorAll(".admin-only").forEach((el) => el.classList.add("hidden"));
+        document.getElementById("panel-monitoring-live").className = "xl:col-span-12 bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden";
       }
 
       highlightServerButton(activeJenjang);
+      bukaTabDashboard("utama");
       await muatSemuaDataDashboard();
     }
 
@@ -1221,7 +1231,9 @@
           btn.className = "px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-50";
         }
       });
-      document.getElementById("judul-server-monitor").textContent = getLabelServer(jenjangKey);
+      const label = getLabelServer(jenjangKey);
+      document.getElementById("judul-server-monitor").textContent = label;
+      document.getElementById("btn-simpan-ke-server").textContent = `Simpan ke Server ${label}`;
     }
 
     async function gantiServerDashboard(jenjangKey) {
@@ -1233,21 +1245,60 @@
     }
 
     function bukaTabDashboard(tabName) {
-      ["monitoring", "soal", "pengguna", "nilai", "administrasi", "identitas"].forEach((t) => {
-        document.getElementById("tab-" + t).classList.add("hidden-section");
+      const allTabs = ["utama", "monitoring", "soal", "banksoal", "pengguna", "nilai", "administrasi", "identitas"];
+      allTabs.forEach((t) => {
         const btn = document.getElementById("tab-btn-" + t);
         if (btn) {
-          btn.className = "dash-tab admin-only w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-700/60 hover:text-white transition";
+          const isAdminOnly = btn.classList.contains("admin-only");
+          btn.className = `dash-tab ${isAdminOnly ? 'admin-only' : ''} flex-shrink-0 flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-700/60 hover:text-white transition`;
+          if (currentUser && currentUser.role !== "admin" && isAdminOnly) btn.classList.add("hidden");
         }
       });
-      document.getElementById("tab-" + tabName).classList.remove("hidden-section");
+
       const activeBtn = document.getElementById("tab-btn-" + tabName);
       if (activeBtn) {
-        activeBtn.className = "dash-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-sm transition";
+        activeBtn.className = "dash-tab flex-shrink-0 flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-sm transition";
       }
-      const sb = document.getElementById("dashboard-sidebar");
-      if (!sb.classList.contains("-translate-x-full")) {
-        sb.classList.add("-translate-x-full");
+
+      // Sembunyikan semua panel tab terpisah terlebih dahulu
+      ["banksoal", "pengguna", "nilai", "administrasi", "identitas"].forEach((id) => {
+        document.getElementById("tab-" + id).classList.add("hidden-section");
+      });
+
+      const statsRow = document.getElementById("stats-row-cards");
+      const gridUtama = document.getElementById("grid-utama-workspace");
+      const panelKonverter = document.getElementById("panel-konverter-word");
+      const panelMonitor = document.getElementById("panel-monitoring-live");
+      const isAdmin = currentUser && currentUser.role === "admin";
+
+      if (tabName === "utama") {
+        statsRow.classList.remove("hidden-section");
+        gridUtama.classList.remove("hidden-section");
+        if (isAdmin) {
+          panelKonverter.classList.remove("hidden-section");
+          panelKonverter.className = "admin-only xl:col-span-4 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm space-y-4";
+          panelMonitor.classList.remove("hidden-section");
+          panelMonitor.className = "xl:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden";
+        } else {
+          panelMonitor.classList.remove("hidden-section");
+          panelMonitor.className = "xl:col-span-12 bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden";
+        }
+      } else if (tabName === "monitoring") {
+        statsRow.classList.remove("hidden-section");
+        gridUtama.classList.remove("hidden-section");
+        panelKonverter.classList.add("hidden-section");
+        panelMonitor.classList.remove("hidden-section");
+        panelMonitor.className = "xl:col-span-12 bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden";
+      } else if (tabName === "soal") {
+        statsRow.classList.add("hidden-section");
+        gridUtama.classList.remove("hidden-section");
+        panelKonverter.classList.remove("hidden-section");
+        panelKonverter.className = "admin-only xl:col-span-6 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm space-y-4";
+        panelMonitor.classList.add("hidden-section");
+      } else {
+        statsRow.classList.add("hidden-section");
+        gridUtama.classList.add("hidden-section");
+        document.getElementById("tab-" + tabName).classList.remove("hidden-section");
       }
     }
 
@@ -1298,11 +1349,11 @@
       const filtered = daftarPenggunaCache.filter((u) => {
         if (u.role !== "siswa") return false;
         if (ruang && u.ruang_ujian !== ruang) return false;
-        if (cari && !u.nama_lengkap.toLowerCase().includes(cari) && !u.username.toLowerCase().includes(cari)) return false;
+        if (cari && !u.nama_lengkap.toLowerCase().includes(cari) && !u.username.toLowerCase().includes(cari) && !(u.ruang_ujian || "").toLowerCase().includes(cari)) return false;
         return true;
       });
 
-      filtered.forEach((s) => {
+      filtered.forEach((s, idx) => {
         const badgeMap = {
           belum: "bg-slate-100 text-slate-600",
           mengerjakan: "bg-emerald-100 text-emerald-700 font-semibold",
@@ -1311,12 +1362,13 @@
         };
         tbody.innerHTML += `
           <tr class="hover:bg-slate-50/80 transition">
+            <td class="p-3.5 text-slate-500">${idx + 1}</td>
             <td class="p-3.5 font-mono font-semibold text-slate-700">${s.username}</td>
             <td class="p-3.5 font-semibold text-slate-900">${s.nama_lengkap}</td>
             <td class="p-3.5 text-slate-600">${s.kelas || "-"} / ${s.ruang_ujian || "-"}</td>
             <td class="p-3.5 font-bold ${s.jumlah_pelanggaran > 0 ? 'text-red-600' : 'text-slate-400'}">${s.jumlah_pelanggaran}x</td>
             <td class="p-3.5"><span class="px-2.5 py-1 rounded-full text-[11px] capitalize ${badgeMap[s.status_ujian]}">${s.status_ujian}</span></td>
-            <td class="p-3.5 text-right space-x-1.5">
+            <td class="p-3.5 text-right space-x-1.5 whitespace-nowrap">
               <button onclick="aksiPengawas('${s.id}', 'buka')" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold shadow-sm">Buka Kunci</button>
               <button onclick="aksiPengawas('${s.id}', 'selesai')" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold shadow-sm">Paksa Selesai</button>
             </td>
@@ -1352,9 +1404,9 @@
       }
 
       hasilParseSoalCache = parsed;
-      document.getElementById("preview-konversi-box").classList.remove("hidden");
-      document.getElementById("hasil-parse-info").textContent = `${parsed.length} Soal Pilihan Ganda Terverifikasi`;
-      document.getElementById("preview-json-text").value = JSON.stringify(parsed, null, 2);
+      document.getElementById("btn-unduh-json-kecil").classList.remove("hidden");
+      document.getElementById("hasil-parse-info").textContent = `${parsed.length} Soal Pilihan Ganda`;
+      document.getElementById("progress-parse-bar").style.width = "100%";
     }
 
     function parseTeksSoalKeJson(text) {
@@ -1439,7 +1491,7 @@
       const { data } = await db.from("paket_soal").select("*").order("created_at", { ascending: false });
       const container = document.getElementById("list-paket-soal");
       const selNilai = document.getElementById("filter-mapel-nilai");
-      const mapelBar = document.getElementById("badge-mapel-aktif-bar");
+      const statMapel = document.getElementById("stat-mapel-aktif");
       container.innerHTML = "";
       selNilai.innerHTML = '<option value="">-- Pilih Mata Pelajaran --</option>';
 
@@ -1464,7 +1516,7 @@
         `;
       });
 
-      mapelBar.textContent = aktifObj ? `Mapel Aktif: ${aktifObj.nama_mapel}` : "Mapel Aktif: Belum Ada";
+      statMapel.textContent = aktifObj ? `${aktifObj.kode_mapel} (${aktifObj.nama_mapel})` : "Belum Ada";
     }
 
     async function aktifkanPaketSoal(id) {
