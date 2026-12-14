@@ -230,7 +230,7 @@
   </section>
 
   <!-- =========================================================
-       3. DASHBOARD ADMIN & PENGAWAS (SESUAI REFERENSI DESAIN)
+       3. DASHBOARD ADMIN & PENGAWAS
        ========================================================= -->
   <section id="view-dashboard" class="hidden-section min-h-screen flex flex-col bg-[#f3f6fa]">
     <!-- Top Header Bar -->
@@ -240,7 +240,7 @@
           CBT
         </div>
         <div>
-          <h1 class="text-sm sm:text-base font-extrabold tracking-wide leading-tight">CBT AL-MANSHURIYAH</h1>
+          <h1 id="dash-school-title" class="text-sm sm:text-base font-extrabold tracking-wide leading-tight">CBT AL-MANSHURIYAH</h1>
           <span class="inline-block text-[10px] font-bold uppercase tracking-wider bg-slate-700/90 text-slate-200 px-2 py-0.5 rounded mt-0.5">
             PANEL KONTROL CBT — UJIAN SEKOLAH
           </span>
@@ -266,9 +266,9 @@
       </div>
     </header>
 
-    <!-- Layout Wrapper: Sidebar Kiri Selalu Terlihat + Konten Utama Kanan -->
+    <!-- Layout Wrapper: Sidebar Kiri + Konten Utama Kanan -->
     <div class="flex-1 flex flex-col md:flex-row">
-      <!-- Sidebar Kiri Gelap (Responsif: Bar Horizontal di HP, Sidebar Vertikal di Layar Medium/Desktop) -->
+      <!-- Sidebar Kiri Gelap -->
       <aside id="dashboard-sidebar" class="no-print w-full md:w-64 flex-shrink-0 bg-[#243042] text-slate-300 flex flex-col justify-between shadow-lg">
         <div class="p-3 flex md:flex-col gap-1.5 overflow-x-auto md:overflow-visible">
           <button onclick="bukaTabDashboard('utama')" id="tab-btn-utama" class="dash-tab flex-shrink-0 flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-sm transition">
@@ -334,7 +334,7 @@
           </button>
         </div>
 
-        <!-- 5 KARTU STATISTIK ATAS (SESUAI REFERENSI GAMBAR) -->
+        <!-- 5 KARTU STATISTIK ATAS -->
         <div id="stats-row-cards" class="no-print grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3.5">
           <div class="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-sm">
             <span class="text-xs font-medium text-slate-500">Total Siswa Terdaftar</span>
@@ -444,9 +444,14 @@
           <div id="panel-monitoring-live" class="xl:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
             <div class="p-4 sm:p-5 border-b border-slate-100 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <h2 class="text-sm sm:text-base font-extrabold text-slate-900">
-                  Monitoring Siswa Live - Server <span id="judul-server-monitor">Kelas VII / X</span>
-                </h2>
+                <div class="flex items-center gap-2">
+                  <h2 class="text-sm sm:text-base font-extrabold text-slate-900">
+                    Monitoring Siswa Live - Server <span id="judul-server-monitor">Kelas VII / X</span>
+                  </h2>
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span> Auto 15d
+                  </span>
+                </div>
                 <button onclick="muatDataMonitoring()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
                   Refresh Live
                 </button>
@@ -729,6 +734,7 @@
     let daftarPenggunaCache = [];
     let daftarNilaiCache = [];
     let hasilParseSoalCache = [];
+    let activeDashTab = "utama";
 
     // State Ujian Siswa
     let paketSoalAktif = null;
@@ -741,13 +747,14 @@
     const MAX_PELANGGARAN = 3;
     let modeUjianBerjalan = false;
     let monitorPoller = null;
+    let liveDashboardPoller = null;
 
     function getLabelServer(key) {
       return SUPABASE_SERVERS[key] ? SUPABASE_SERVERS[key].label : key;
     }
 
     // -----------------------------------------------------------
-    // 1. KONEKSI SERVER & LOGIN SATU PINTU
+    // 1. KONEKSI SERVER, LOGIN SATU PINTU & RESTORE SESI OTOMATIS
     // -----------------------------------------------------------
     function initSupabase(jenjangKey) {
       const cfg = SUPABASE_SERVERS[jenjangKey];
@@ -769,6 +776,37 @@
       const inp = document.getElementById("login-password");
       inp.type = inp.type === "password" ? "text" : "password";
     }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      const rawSession = localStorage.getItem("cbt_session");
+      if (!rawSession) return;
+      try {
+        const sess = JSON.parse(rawSession);
+        if (!sess.jenjang || !sess.username) return;
+        const client = initSupabase(sess.jenjang);
+        if (!client) return;
+
+        const { data, error } = await db
+          .from("pengguna")
+          .select("*")
+          .eq("username", sess.username)
+          .maybeSingle();
+
+        if (error || !data) {
+          localStorage.removeItem("cbt_session");
+          return;
+        }
+
+        currentUser = data;
+        if (data.role === "siswa") {
+          await masukHalamanSiswa();
+        } else {
+          await masukHalamanDashboard();
+        }
+      } catch (e) {
+        localStorage.removeItem("cbt_session");
+      }
+    });
 
     document.getElementById("form-login").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -802,6 +840,12 @@
           return;
         }
 
+        if (data.role === "siswa" && data.status_ujian === "selesai") {
+          errBox.textContent = "Anda sudah menyelesaikan ujian ini. Hubungi pengawas jika perlu ujian susulan.";
+          errBox.classList.remove("hidden");
+          return;
+        }
+
         currentUser = data;
         localStorage.setItem("cbt_session", JSON.stringify({ jenjang, username: data.username }));
 
@@ -822,6 +866,7 @@
     function logout() {
       clearInterval(timerInterval);
       clearInterval(monitorPoller);
+      clearInterval(liveDashboardPoller);
       modeUjianBerjalan = false;
       if (document.fullscreenElement) {
         document.exitFullscreen().catch(() => {});
@@ -835,6 +880,7 @@
     // -----------------------------------------------------------
     async function masukHalamanSiswa() {
       if (currentUser.status_ujian === "selesai") {
+        localStorage.removeItem("cbt_session");
         alert("Anda sudah menyelesaikan ujian ini.");
         return;
       }
@@ -910,7 +956,7 @@
           return {
             nomorAsli: idx + 1,
             pertanyaan: item.pertanyaan,
-            kunciAsli: item.kunci,
+            kunciAsli: (item.kunci || "").trim().toUpperCase(),
             opsiTampil: opsiList
           };
         });
@@ -1095,7 +1141,9 @@
 
     function mulaiCekPerintahPengawas() {
       clearInterval(monitorPoller);
+      let tick = 0;
       monitorPoller = setInterval(async () => {
+        tick++;
         const { data } = await db.from("pengguna").select("status_ujian, jumlah_pelanggaran").eq("id", currentUser.id).maybeSingle();
         if (!data) return;
 
@@ -1109,6 +1157,8 @@
           modeUjianBerjalan = true;
           document.getElementById("overlay-blokir").classList.add("hidden-section");
           alert("Kunci ujian telah dibuka oleh Pengawas. Silakan lanjutkan mengerjakan.");
+        } else if (modeUjianBerjalan && tick % 3 === 0) {
+          await db.from("pengguna").update({ terakhir_aktif: new Date().toISOString() }).eq("id", currentUser.id);
         }
       }, 12000);
     }
@@ -1128,7 +1178,8 @@
     function konfirmasiSelesaiUjian() {
       const terjawab = Object.keys(jawabanSiswa).length;
       const total = soalTampilSiswa.length;
-      if (confirm(`Anda telah menjawab ${terjawab} dari ${total} soal.\nYakin ingin mengakhiri ujian dan mengirim jawaban sekarang?`)) {
+      if (confirm(`Anda telah menjawab ${terjawab} dari ${total} soal.
+Yakin ingin mengakhiri ujian dan mengirim jawaban sekarang?`)) {
         kirimJawabanFinal(false);
       }
     }
@@ -1142,8 +1193,9 @@
       let benar = 0;
       let salah = 0;
       soalTampilSiswa.forEach((s) => {
-        const jwb = jawabanSiswa[s.nomorAsli];
-        if (jwb && jwb === s.kunciAsli) benar++;
+        const jwb = (jawabanSiswa[s.nomorAsli] || "").trim().toUpperCase();
+        const kunci = (s.kunciAsli || "").trim().toUpperCase();
+        if (jwb && jwb === kunci) benar++;
         else salah++;
       });
       const nilaiAkhir = soalTampilSiswa.length > 0 ? ((benar / soalTampilSiswa.length) * 100).toFixed(2) : 0;
@@ -1220,6 +1272,13 @@
       highlightServerButton(activeJenjang);
       bukaTabDashboard("utama");
       await muatSemuaDataDashboard();
+
+      clearInterval(liveDashboardPoller);
+      liveDashboardPoller = setInterval(async () => {
+        if (activeDashTab === "utama" || activeDashTab === "monitoring") {
+          await muatDataMonitoring(true);
+        }
+      }, 15000);
     }
 
     function highlightServerButton(jenjangKey) {
@@ -1245,6 +1304,7 @@
     }
 
     function bukaTabDashboard(tabName) {
+      activeDashTab = tabName;
       const allTabs = ["utama", "monitoring", "soal", "banksoal", "pengguna", "nilai", "administrasi", "identitas"];
       allTabs.forEach((t) => {
         const btn = document.getElementById("tab-btn-" + t);
@@ -1260,7 +1320,6 @@
         activeBtn.className = "dash-tab flex-shrink-0 flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-sm transition";
       }
 
-      // Sembunyikan semua panel tab terpisah terlebih dahulu
       ["banksoal", "pengguna", "nilai", "administrasi", "identitas"].forEach((id) => {
         document.getElementById("tab-" + id).classList.add("hidden-section");
       });
@@ -1304,13 +1363,16 @@
 
     async function muatSemuaDataDashboard() {
       await muatIdentitasSekolah();
-      await muatDataMonitoring();
+      await muatDataMonitoring(false);
       if (currentUser.role === "admin") {
         await muatDaftarPaketSoal();
       }
     }
 
-    async function muatDataMonitoring() {
+    async function muatDataMonitoring(keepFilter = false) {
+      const selMon = document.getElementById("filter-ruang-monitor");
+      const prevRuang = selMon ? selMon.value : "";
+
       const { data, error } = await db.from("pengguna").select("*").order("ruang_ujian", { ascending: true }).order("nama_lengkap", { ascending: true });
       if (error) return;
       daftarPenggunaCache = data || [];
@@ -1323,7 +1385,6 @@
       document.getElementById("header-koneksi-count").textContent = `${siswaList.length} Siswa Terdaftar`;
 
       const ruangSet = [...new Set(siswaList.map((s) => s.ruang_ujian).filter(Boolean))];
-      const selMon = document.getElementById("filter-ruang-monitor");
       const selCetak = document.getElementById("cetak-ruang");
       selMon.innerHTML = '<option value="">Semua Ruang</option>';
       selCetak.innerHTML = '<option value="">Semua Ruang</option>';
@@ -1332,7 +1393,9 @@
         selCetak.innerHTML += `<option value="${r}">${r}</option>`;
       });
 
-      if (currentUser.role === "pengawas" && currentUser.ruang_ujian) {
+      if (keepFilter && prevRuang) {
+        selMon.value = prevRuang;
+      } else if (currentUser.role === "pengawas" && currentUser.ruang_ujian) {
         selMon.value = currentUser.ruang_ujian;
       }
 
@@ -1385,7 +1448,7 @@
         if (!confirm("Yakin paksa selesaikan ujian siswa ini?")) return;
         await db.from("pengguna").update({ status_ujian: "selesai" }).eq("id", userId);
       }
-      await muatDataMonitoring();
+      await muatDataMonitoring(true);
     }
 
     // --- Konverter Word (.docx) ke JSON ---
@@ -1399,7 +1462,13 @@
 
       const parsed = parseTeksSoalKeJson(rawText);
       if (parsed.length === 0) {
-        alert("Format soal tidak terbaca! Pastikan formatnya:\n1. Teks soal\nA. Opsi A\nB. Opsi B\nC. Opsi C\nD. Opsi D\nKUNCI: A");
+        alert("Format soal tidak terbaca! Pastikan formatnya:
+1. Teks soal
+A. Opsi A
+B. Opsi B
+C. Opsi C
+D. Opsi D
+KUNCI: A");
         return;
       }
 
@@ -1410,15 +1479,17 @@
     }
 
     function parseTeksSoalKeJson(text) {
-      const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const lines = text.split(/
+?
+/).map((l) => l.trim()).filter(Boolean);
       const hasil = [];
       let current = null;
       let lastField = null;
 
       for (const line of lines) {
-        const matchNomor = line.match(/^(\d+)\.\s*(.+)/);
-        const matchOpsi = line.match(/^([A-E])\.\s*(.+)/i);
-        const matchKunci = line.match(/^KUNCI\s*:\s*([A-E])/i);
+        const matchNomor = line.match(/^(\d+)[\.\)]\s*(.+)/);
+        const matchOpsi = line.match(/^([A-E])[\.\)]\s*(.+)/i);
+        const matchKunci = line.match(/^KUNCI(?:\s+JAWABAN)?\s*:\s*([A-E])/i);
 
         if (matchNomor) {
           if (current && current.kunci) hasil.push(current);
@@ -1432,7 +1503,10 @@
           current.opsi[huruf] = matchOpsi[2];
           lastField = huruf;
         } else if (current && lastField === "pertanyaan") {
-          current.pertanyaan += "\n" + line;
+          current.pertanyaan += "
+" + line;
+        } else if (current && ["A", "B", "C", "D", "E"].includes(lastField)) {
+          current.opsi[lastField] += " " + line;
         }
       }
       if (current && current.kunci) hasil.push(current);
@@ -1449,7 +1523,23 @@
     }
 
     function downloadTemplateWordTeks() {
-      const contoh = `PANDUAN FORMAT PENULISAN SOAL MICROSOFT WORD (.DOCX)\n(Simpan file dalam format .docx tanpa tabel dan tanpa gambar)\n\n1. Organel sel yang berfungsi menghasilkan energi (ATP) melalui respirasi sel adalah...\nA. Ribosom\nB. Mitokondria\nC. Badan Golgi\nD. Lisosom\nKUNCI: B\n\n2. Hasil dari 15 x 4 - 12 adalah...\nA. 48\nB. 52\nC. 60\nD. 72\nKUNCI: A\n`;
+      const contoh = `PANDUAN FORMAT PENULISAN SOAL MICROSOFT WORD (.DOCX)
+(Simpan file dalam format .docx tanpa tabel dan tanpa gambar)
+
+1. Organel sel yang berfungsi menghasilkan energi (ATP) melalui respirasi sel adalah...
+A. Ribosom
+B. Mitokondria
+C. Badan Golgi
+D. Lisosom
+KUNCI: B
+
+2. Hasil dari 15 x 4 - 12 adalah...
+A. 48
+B. 52
+C. 60
+D. 72
+KUNCI: A
+`;
       const blob = new Blob([contoh], { type: "text/plain" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -1568,7 +1658,7 @@
         return;
       }
       alert(`${formatted.length} data pengguna berhasil diimpor ke Server ${getLabelServer(activeJenjang)}!`);
-      await muatDataMonitoring();
+      await muatDataMonitoring(true);
     }
 
     async function tambahPenggunaManual(e) {
@@ -1584,7 +1674,7 @@
       const { error } = await db.from("pengguna").upsert(payload, { onConflict: "username" });
       if (error) return alert("Gagal menambah akun: " + error.message);
       e.target.reset();
-      await muatDataMonitoring();
+      await muatDataMonitoring(true);
     }
 
     function renderTabelPengguna() {
@@ -1609,14 +1699,14 @@
     async function hapusPengguna(id) {
       if (!confirm("Hapus pengguna ini?")) return;
       await db.from("pengguna").delete().eq("id", id);
-      await muatDataMonitoring();
+      await muatDataMonitoring(true);
     }
 
     async function resetSemuaStatusUjian() {
       if (!confirm("Reset status ujian seluruh siswa menjadi 'Belum' dan pelanggaran menjadi 0?")) return;
       await db.from("pengguna").update({ status_ujian: "belum", jumlah_pelanggaran: 0 }).eq("role", "siswa");
       alert("Seluruh status siswa berhasil di-reset untuk sesi berikutnya!");
-      await muatDataMonitoring();
+      await muatDataMonitoring(true);
     }
 
     // --- Rekap Nilai ---
@@ -1669,6 +1759,10 @@
       const { data } = await db.from("pengaturan_sekolah").select("*").eq("id", 1).maybeSingle();
       if (!data) return;
       identitasSekolah = data;
+
+      if (data.nama_sekolah) {
+        document.getElementById("dash-school-title").textContent = "CBT " + data.nama_sekolah.toUpperCase();
+      }
 
       document.getElementById("id-yayasan").value = data.nama_yayasan || "";
       document.getElementById("id-sekolah").value = data.nama_sekolah || "";
@@ -1729,6 +1823,9 @@
       const { error } = await db.from("pengaturan_sekolah").upsert(payload, { onConflict: "id" });
       if (error) return alert("Gagal menyimpan identitas: " + error.message);
       identitasSekolah = payload;
+      if (payload.nama_sekolah) {
+        document.getElementById("dash-school-title").textContent = "CBT " + payload.nama_sekolah.toUpperCase();
+      }
       alert("Identitas Sekolah & Kop Dokumen berhasil diperbarui!");
     }
 
