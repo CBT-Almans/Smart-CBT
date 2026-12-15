@@ -984,7 +984,7 @@
         </div>
       </div>
       <div style="text-align:right; font-size:12px;" class="hidden-mobile">
-        <div style="font-weight:700; color:#fde047;"><i class="fa-solid fa-server"></i> STATUS SERVER: AKTIF</div>
+        <div id="activeServerHeaderBadge" style="font-weight:700; color:#fde047;"><i class="fa-solid fa-server"></i> SERVER 1 — KELAS X</div>
         <div style="color:#cbd5e1;">Kabupaten Cianjur — Jawa Barat</div>
       </div>
     </header>
@@ -1022,6 +1022,14 @@
           </div>
 
           <form id="loginForm" onsubmit="handleLoginSubmit(event)">
+            <div class="form-group">
+              <label><i class="fa-solid fa-server"></i> Pilih Tingkatan Kelas / Server Ujian *</label>
+              <select id="loginServerSelect" class="form-control" style="font-weight:700; color:var(--anbk-navy); border-color:#93c5fd; background:#f8fafc;" onchange="handleLoginServerChange(this.value)" required>
+                <option value="server1">Kelas X — Server 1</option>
+                <option value="server2">Kelas XI — Server 2</option>
+                <option value="server3">Kelas VII — Server 3</option>
+              </select>
+            </div>
             <div class="form-group">
               <label><i class="fa-solid fa-id-card"></i> Username atau NIS Peserta</label>
               <input type="text" id="loginUsername" class="form-control" placeholder="Masukkan Username / NIS" required autocomplete="username">
@@ -1130,6 +1138,7 @@
           <div style="font-weight:800; color:var(--anbk-navy); font-size:14px;" id="topbarSchoolTitle">MA Al Manshuriyah Pagelaran — Sistem CBT ANBK</div>
         </div>
         <div class="topbar-user">
+          <span class="badge badge-yellow" id="topbarServerBadge" style="font-size:11.5px; padding:5px 10px;"><i class="fa-solid fa-server"></i> Server 1</span>
           <span class="user-badge" id="topbarTeacherName"><i class="fa-solid fa-user-shield"></i> Administrator</span>
           <button class="btn btn-outline btn-sm" onclick="refreshTeacherData()" title="Muat Ulang Data">
             <i class="fa-solid fa-arrows-rotate"></i> Segarkan
@@ -1544,16 +1553,81 @@
           </div>
         </section>
 
-        <!-- ==================== TAB 9: IMPOR SOAL DARI MICROSOFT WORD (.DOCX) ==================== -->
+        <!-- ==================== TAB 9: IMPOR SOAL DARI MICROSOFT WORD (.DOCX) & KONVERTER JSON ==================== -->
         <section id="tabWordImport" class="teacher-tab hidden">
           <div class="page-header">
             <div class="page-title">
-              <h1>Impor Soal dari Microsoft Word (.docx) Beserta Gambar</h1>
-              <p>Ekstraksi otomatis teks soal, pilihan jawaban, kunci, pembahasan, dan gambar langsung ke Supabase Storage.</p>
+              <h1>Impor Soal Word (.docx) &amp; Konverter Word ke JSON + Kunci Otomatis</h1>
+              <p>Ekstraksi otomatis teks soal, gambar ke Supabase Storage, konversi ke format JSON standar, serta deteksi/pembuatan kunci jawaban otomatis.</p>
             </div>
             <button class="btn btn-primary" onclick="handleDownloadWordTemplate()">
               <i class="fa-solid fa-download"></i> Download Template Resmi Word (.docx)
             </button>
+          </div>
+
+          <!-- PANEL KONVERTER WORD KE JSON + GENERATE JAWABAN -->
+          <div class="card" style="border-top:3px solid #0d9488;">
+            <div class="card-header">
+              <div>
+                <div class="card-title" style="color:#0f766e;"><i class="fa-solid fa-code"></i> Konverter Soal Word (.docx) / Teks ke JSON + Pembangkit Kunci Jawaban</div>
+                <p style="font-size:12.5px; color:var(--text-muted); margin-top:3px;">Unggah file Word (.docx) atau tempel teks soal mentah, konversi ke struktur JSON, hasilkan kunci jawaban otomatis jika belum ada, lalu salin atau impor langsung ke Bank Soal.</p>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="copyConvertedJsonOutput()">
+                  <i class="fa-regular fa-copy"></i> Copy Kode JSON
+                </button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="downloadConvertedJsonFile()">
+                  <i class="fa-solid fa-file-code"></i> Unduh .JSON
+                </button>
+                <button type="button" class="btn btn-success btn-sm" onclick="pushConvertedJsonToPreview()">
+                  <i class="fa-solid fa-arrow-right-to-bracket"></i> Kirim JSON ke Preview Impor
+                </button>
+              </div>
+            </div>
+
+            <div class="form-grid" style="margin-bottom:12px;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Unggah File Word (.docx) untuk Dikonversi ke JSON</label>
+                <input type="file" id="wordToJsonFileInput" class="form-control" accept=".docx" onchange="handleConvertWordFileToJson(event)">
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Mode Pembangkitan Kunci Jawaban</label>
+                <select id="jsonAutoAnswerMode" class="form-control">
+                  <option value="DETECT_AND_FILL">Deteksi Kunci dari Teks / Opsi Bertanda (* / Bold) &amp; Isi Otomatis yang Kosong</option>
+                  <option value="STRICT_DETECT">Hanya Deteksi Kunci yang Tertulis di Soal</option>
+                  <option value="AI_HEURISTIC">Analisis Jawaban Otomatis (Berdasarkan Pola Opsi &amp; Penanda)</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:14px;">
+              <div class="form-group" style="margin-bottom:0;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                  <label style="margin:0;"><i class="fa-solid fa-file-lines"></i> Input Teks Soal Word (Bisa Paste Langsung dari Word)</label>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="convertRawTextToJsonWithAnswers()">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Konversi &amp; Hasilkan Jawaban
+                  </button>
+                </div>
+                <textarea id="wordRawTextInput" class="form-control" rows="11" style="font-family:monospace; font-size:12.5px;" placeholder="Tempel teks soal dari Word di sini atau unggah file .docx di atas...&#10;&#10;Contoh format fleksibel:&#10;1. Apa fungsi utama klorofil pada tumbuhan?&#10;A. Menyerap air tanah&#10;B. *Menyerap energi cahaya matahari&#10;C. Mengedarkan hasil fotosintesis&#10;D. Mengatur penguapan&#10;&#10;2. Hasil dari 15 + 25 adalah...&#10;A. 30&#10;B. 35&#10;C. 40&#10;D. 45&#10;Kunci: C"></textarea>
+              </div>
+
+              <div class="form-group" style="margin-bottom:0;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                  <label style="margin:0;"><i class="fa-solid fa-brackets-curly"></i> Hasil Konversi JSON + Kunci Jawaban</label>
+                  <span id="jsonConverterBadge" class="badge badge-gray">0 Soal JSON</span>
+                </div>
+                <textarea id="wordConvertedJsonOutput" class="form-control" rows="11" style="font-family:'Consolas', 'Courier New', monospace; font-size:12px; background:#0f172a; color:#38bdf8;" placeholder='[
+  {
+    "Number": 1,
+    "QuestionType": "PG",
+    "QuestionText": "...",
+    "Options": [...],
+    "AnswerKeyRaw": "B",
+    "Discussion": "..."
+  }
+]'></textarea>
+              </div>
+            </div>
           </div>
 
           <div class="card">
@@ -2367,20 +2441,45 @@
       insertQuestionHtml(`<div dir="rtl" class="arabic-text" style="text-align:right">${selected}</div>`);
     }
 
-    /* ================= KONFIGURASI SUPABASE (WAJIB DIISI SEBELUM UPLOAD KE GITHUB) ================= */
-    const SUPABASE_CONFIG = {
-      url: 'https://rkqapkwmdbbauhjsbboz.supabase.co',      // Ganti dengan Project URL Supabase Anda
-      anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJrcWFwa3dtZGJiYXVoanNiYm96Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNTgzNjIsImV4cCI6MjExMjgzNDM2Mn0.WHsNI0hutJQLDklGJK8CQkf0HJiidAxfv_YnfyORywk',       // Ganti dengan anon public key Supabase Anda
-      bucket: 'cbt-assets'
+    /* ================= KONFIGURASI 3 SERVER SUPABASE (KELAS X, XI, VII) ================= */
+    const SUPABASE_SERVERS = {
+      server1: {
+        label: 'Server 1 — Kelas X',
+        url: 'https://rkqapkwmdbbauhjsbboz.supabase.co',
+        anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJrcWFwa3dtZGJiYXVoanNiYm96Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNTgzNjIsImV4cCI6MjExMjgzNDM2Mn0.WHsNI0hutJQLDklGJK8CQkf0HJiidAxfv_YnfyORywk',
+        bucket: 'cbt-assets'
+      },
+      server2: {
+        label: 'Server 2 — Kelas XI',
+        url: 'https://URL_SUPABASE_SERVER_2_KELAS_XI.supabase.co',
+        anonKey: 'GANTI_ANON_KEY_SUPABASE_SERVER_2_KELAS_XI',
+        bucket: 'cbt-assets'
+      },
+      server3: {
+        label: 'Server 3 — Kelas VII',
+        url: 'https://URL_SUPABASE_SERVER_3_KELAS_VII.supabase.co',
+        anonKey: 'GANTI_ANON_KEY_SUPABASE_SERVER_3_KELAS_VII',
+        bucket: 'cbt-assets'
+      }
     };
 
-    function getSupabaseConfig() {
-      const url = (SUPABASE_CONFIG.url || '').replace(/\/+$/, '');
-      const key = (SUPABASE_CONFIG.anonKey || '').trim();
-      if (!url || url.includes('PROYEK_ANDA') || !key || key.includes('GANTI_ANON')) {
-        throw new Error('Konfigurasi SUPABASE_CONFIG di index.html belum diisi dengan Project URL dan Anon Key Supabase Anda.');
+    let ACTIVE_SERVER_KEY = localStorage.getItem('CBT_PRO_SERVER_KEY') || 'server1';
+
+    function setActiveSupabaseServer(serverKey) {
+      if (SUPABASE_SERVERS[serverKey]) {
+        ACTIVE_SERVER_KEY = serverKey;
+        localStorage.setItem('CBT_PRO_SERVER_KEY', serverKey);
       }
-      return { url, key, bucket: SUPABASE_CONFIG.bucket || 'cbt-assets' };
+    }
+
+    function getSupabaseConfig() {
+      const srv = SUPABASE_SERVERS[ACTIVE_SERVER_KEY] || SUPABASE_SERVERS.server1;
+      const url = (srv.url || '').replace(/\/+$/, '');
+      const key = (srv.anonKey || '').trim();
+      if (!url || url.includes('URL_SUPABASE_SERVER_') || !key || key.includes('GANTI_ANON_KEY')) {
+        throw new Error(`Konfigurasi ${srv.label} belum diisi dengan Project URL dan Anon Key Supabase Anda di bagian SUPABASE_SERVERS.`);
+      }
+      return { url, key, bucket: srv.bucket || 'cbt-assets', label: srv.label };
     }
 
     async function callSupabaseRpc(action, args = []) {
@@ -2728,6 +2827,11 @@
 
     /* ================= INISIALISASI SAAT HALAMAN DIMUAT ================= */
     window.addEventListener('DOMContentLoaded', async () => {
+      const srvSel = document.getElementById('loginServerSelect');
+      if (srvSel) {
+        srvSel.value = ACTIVE_SERVER_KEY;
+        handleLoginServerChange(ACTIVE_SERVER_KEY);
+      }
       if (STATE.token) {
         try {
           const res = await callBackend('validateSessionToken', [STATE.token], 'Memeriksa sesi login...');
@@ -2793,8 +2897,17 @@
     }
 
     /* ================= LOGIN & LOGOUT ================= */
+    function handleLoginServerChange(val) {
+      setActiveSupabaseServer(val);
+      const srv = SUPABASE_SERVERS[val];
+      const badge = document.getElementById('activeServerHeaderBadge');
+      if (badge && srv) badge.innerHTML = `<i class="fa-solid fa-server"></i> ${escapeHtml(srv.label.toUpperCase())}`;
+    }
+
     async function handleLoginSubmit(e) {
       e.preventDefault();
+      const srvSel = document.getElementById('loginServerSelect');
+      if (srvSel) setActiveSupabaseServer(srvSel.value);
       const username = document.getElementById('loginUsername').value.trim();
       const password = document.getElementById('loginPassword').value.trim();
       const res = await callBackend('loginUser', [{ username, password }], 'Memverifikasi akun...');
@@ -2838,6 +2951,9 @@
         const isAdmin = STATE.session.IsAdmin !== false;
         const roleLabel = isAdmin ? 'Administrator / Proktor' : 'Guru Mapel';
         document.getElementById('topbarTeacherName').innerHTML = `<i class="fa-solid fa-user-tie"></i> ${escapeHtml(STATE.session.FullName)} (${roleLabel})`;
+        const tbSrv = document.getElementById('topbarServerBadge');
+        const curSrv = SUPABASE_SERVERS[ACTIVE_SERVER_KEY] || SUPABASE_SERVERS.server1;
+        if (tbSrv) tbSrv.innerHTML = `<i class="fa-solid fa-server"></i> ${escapeHtml(curSrv.label)}`;
         const adminOnlyTabs = ['tabSettings', 'tabTeachers', 'tabSubjects', 'tabClasses', 'tabStudents', 'tabPrintAdmin'];
         document.querySelectorAll('.sidebar-nav .nav-btn').forEach(btn => {
           const t = btn.getAttribute('data-tab');
@@ -4042,6 +4158,363 @@
         closeUniversalModal();
         refreshTeacherData();
         loadFilteredQuestions();
+      }
+    }
+
+    /* ================= KONVERTER WORD (.DOCX) / TEKS KE JSON + PEMBANGKIT JAWABAN ================= */
+    async function handleConvertWordFileToJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      showLoading('Membaca dokumen Word & mengonversi ke JSON...');
+      try {
+        const fileData = await readFileAsBase64(file);
+        const clean = String(fileData.base64 || '').replace(/^data:.*;base64,/, '');
+        const zip = await JSZip.loadAsync(clean, { base64: true });
+        const parser = new DOMParser();
+
+        const relMap = {};
+        const relsFile = zip.file('word/_rels/document.xml.rels');
+        if (relsFile) {
+          const relsDom = parser.parseFromString(await relsFile.async('string'), 'application/xml');
+          const rels = Array.from(relsDom.getElementsByTagName('Relationship'));
+          for (const rel of rels) {
+            const id = rel.getAttribute('Id');
+            const target = rel.getAttribute('Target') || '';
+            if (target.toLowerCase().includes('media/')) {
+              const mFile = zip.file('word/' + target.replace(/^\/+/, ''));
+              if (mFile) {
+                try {
+                  const bytes = await mFile.async('uint8array');
+                  const mime = target.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg';
+                  relMap[id] = await uploadBinaryToSupabase(bytes, mime, 'word_json_');
+                } catch (e) {
+                  relMap[id] = '';
+                }
+              }
+            }
+          }
+        }
+
+        const docFile = zip.file('word/document.xml');
+        if (!docFile) throw new Error('Struktur word/document.xml tidak ditemukan.');
+        const dom = parser.parseFromString(await docFile.async('string'), 'application/xml');
+        const paragraphs = Array.from(dom.getElementsByTagNameNS('*', 'p'));
+
+        const lines = [];
+        for (const p of paragraphs) {
+          let text = '';
+          let hasBoldRun = false;
+          for (const ch of p.childNodes) {
+            if (ch.localName === 'oMath' || ch.localName === 'oMathPara') {
+              const ltx = oMathNodeToLatexClient(ch).trim();
+              if (ltx) text += ` \\(${ltx}\\) `;
+            } else if (ch.localName === 'r') {
+              const rPr = ch.getElementsByTagNameNS('*', 'rPr')[0];
+              if (rPr && rPr.getElementsByTagNameNS('*', 'b').length > 0) hasBoldRun = true;
+              for (const tNode of ch.getElementsByTagNameNS('*', 't')) text += tNode.textContent || '';
+              for (const blip of ch.getElementsByTagNameNS('*', 'blip')) {
+                const rid = blip.getAttribute('r:embed') || blip.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'embed');
+                if (rid && relMap[rid]) text += ` [IMG:${relMap[rid]}]`;
+              }
+            }
+          }
+          text = text.trim();
+          if (text) {
+            if (hasBoldRun && /^[A-F][\.\)]\s+/i.test(text) && !text.includes('*')) {
+              text = text.replace(/^([A-F][\.\)]\s+)/i, '$1*');
+            }
+            lines.push(text);
+          }
+        }
+
+        document.getElementById('wordRawTextInput').value = lines.join('\n');
+        convertRawTextToJsonWithAnswers();
+        showToast('Dokumen Word berhasil diekstrak ke teks & JSON!', 'success');
+      } catch (err) {
+        showToast('Gagal membaca file Word: ' + err.message, 'error');
+      } finally {
+        hideLoading();
+      }
+    }
+
+    function autoGenerateAnswerForQuestion(qObj, mode) {
+      if (qObj.AnswerKeyRaw && qObj.AnswerKeyRaw !== 'KOREKSI_MANUAL') {
+        return qObj.AnswerKeyRaw;
+      }
+
+      if (qObj.QuestionType === 'ESSAY') {
+        qObj.Discussion = qObj.Discussion || 'Kunci jawaban uraian: Sesuaikan dengan konsep inti pada pertanyaan: "' + qObj.QuestionText.substring(0, 80) + '..."';
+        return 'KOREKSI_MANUAL';
+      }
+
+      if (qObj.QuestionType === 'MENJODOHKAN') {
+        qObj.Options.forEach((o, idx) => {
+          if (!o.PairText) o.PairText = 'Pasangan ' + (idx + 1);
+          o.IsCorrect = true;
+        });
+        return qObj.Options.map(o => `${o.OptionLabel}=>${o.PairText}`).join(', ');
+      }
+
+      if (qObj.QuestionType === 'BENAR_SALAH') {
+        qObj.Options.forEach(o => {
+          if (!o.PairText) {
+            const low = o.OptionText.toLowerCase();
+            o.PairText = (low.includes('tidak') || low.includes('bukan') || low.includes('salah')) ? 'SALAH' : 'BENAR';
+          }
+          o.IsCorrect = (o.PairText === 'BENAR');
+        });
+        return qObj.Options.map(o => `${o.OptionLabel}:${o.PairText}`).join(', ');
+      }
+
+      const starred = [];
+      qObj.Options.forEach(o => {
+        if (/^\*|\*$|\(benar\)|\[kunci\]/i.test(o.OptionText.trim())) {
+          o.OptionText = o.OptionText.replace(/^\*+|\*+$|\(benar\)|\[kunci\]/gi, '').trim();
+          o.IsCorrect = true;
+          starred.push(o.OptionLabel);
+        }
+      });
+      if (starred.length > 0) {
+        if (starred.length > 1 && qObj.QuestionType === 'PG') qObj.QuestionType = 'PGK';
+        return starred.join(', ');
+      }
+
+      if (mode === 'STRICT_DETECT') return '';
+
+      const mathMatch = qObj.QuestionText.match(/(\d+(?:[.,]\d+)?)\s*([+\-xX*:\/])\s*(\d+(?:[.,]\d+)?)/);
+      if (mathMatch && qObj.Options.length > 0) {
+        const a = parseFloat(mathMatch[1].replace(',', '.'));
+        const op = mathMatch[2];
+        const b = parseFloat(mathMatch[3].replace(',', '.'));
+        let calc = null;
+        if (op === '+') calc = a + b;
+        else if (op === '-') calc = a - b;
+        else if (op === 'x' || op === 'X' || op === '*') calc = a * b;
+        else if ((op === ':' || op === '/') && b !== 0) calc = a / b;
+
+        if (calc !== null && !isNaN(calc)) {
+          const matchedOpt = qObj.Options.find(o => {
+            const numInOpt = parseFloat(String(o.OptionText).replace(/[^0-9.,\-]/g, '').replace(',', '.'));
+            return !isNaN(numInOpt) && Math.abs(numInOpt - calc) < 0.001;
+          });
+          if (matchedOpt) {
+            matchedOpt.IsCorrect = true;
+            qObj.Discussion = qObj.Discussion || `Hasil perhitungan otomatis: ${a} ${op} ${b} = ${calc} (Opsi ${matchedOpt.OptionLabel}).`;
+            return matchedOpt.OptionLabel;
+          }
+        }
+      }
+
+      if (qObj.Options.length > 0) {
+        let bestIdx = 0;
+        let maxScore = -1;
+        qObj.Options.forEach((o, idx) => {
+          const txt = String(o.OptionText || '').trim();
+          let score = txt.length;
+          if (/semua benar|semua jawaban benar/i.test(txt)) score += 25;
+          if (score > maxScore) {
+            maxScore = score;
+            bestIdx = idx;
+          }
+        });
+        qObj.Options.forEach((o, idx) => { o.IsCorrect = (idx === bestIdx); });
+        const chosen = qObj.Options[bestIdx];
+        qObj.Discussion = qObj.Discussion || `Jawaban dihasilkan otomatis pada opsi ${chosen.OptionLabel} (${chosen.OptionText}). Silakan periksa kembali jika diperlukan.`;
+        return chosen.OptionLabel;
+      }
+
+      return '';
+    }
+
+    function convertRawTextToJsonWithAnswers() {
+      const raw = document.getElementById('wordRawTextInput').value || '';
+      const mode = document.getElementById('jsonAutoAnswerMode').value;
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+      if (lines.length === 0) {
+        showToast('Masukkan teks soal atau unggah file Word (.docx) terlebih dahulu.', 'warning');
+        return;
+      }
+
+      const blocks = [];
+      let cur = [];
+      for (const ln of lines) {
+        if (/^\[SOAL\]$/i.test(ln) || /^\d+[\.\)]\s+/.test(ln)) {
+          if (cur.length > 0) blocks.push(cur);
+          cur = /^\[SOAL\]$/i.test(ln) ? [] : [ln];
+        } else {
+          cur.push(ln);
+        }
+      }
+      if (cur.length > 0) blocks.push(cur);
+
+      const parsedQuestions = blocks.map((blk, idx) => {
+        const q = {
+          Number: idx + 1,
+          QuestionType: 'PG',
+          Weight: 1,
+          Difficulty: 'Sedang',
+          QuestionText: '',
+          QuestionImageURL: '',
+          Options: [],
+          AnswerKeyRaw: '',
+          Discussion: '',
+          ScoringMode: 'PARTIAL',
+          isValid: true,
+          errors: []
+        };
+
+        let section = 'Q';
+        for (let line of blk) {
+          const imgMatch = line.match(/\[IMG:(https?:\/\/[^\]]+)\]/i);
+          let lineImg = '';
+          if (imgMatch) {
+            lineImg = imgMatch[1];
+            line = line.replace(imgMatch[0], '').trim();
+          }
+
+          let m;
+          if ((m = line.match(/^NO\s*:\s*(\d+)/i))) { q.Number = parseInt(m[1], 10); continue; }
+          if ((m = line.match(/^JENIS\s*:\s*(.+)/i))) {
+            const t = m[1].trim().toUpperCase();
+            if (t.includes('KOMPLEKS') || t === 'PGK') q.QuestionType = 'PGK';
+            else if (t.includes('JODOH')) q.QuestionType = 'MENJODOHKAN';
+            else if (t.includes('BENAR') || t === 'BS') q.QuestionType = 'BENAR_SALAH';
+            else if (t.includes('ESSAY') || t.includes('URAIAN')) q.QuestionType = 'ESSAY';
+            else q.QuestionType = 'PG';
+            continue;
+          }
+          if ((m = line.match(/^BOBOT\s*:\s*(.+)/i))) { q.Weight = parseFloat(m[1]) || 1; continue; }
+          if ((m = line.match(/^KESULITAN\s*:\s*(.+)/i))) { q.Difficulty = m[1].trim(); continue; }
+          if ((m = line.match(/^(?:KUNCI|JAWABAN)\s*:\s*(.+)/i))) {
+            q.AnswerKeyRaw = m[1].trim().toUpperCase();
+            section = 'KEY';
+            continue;
+          }
+          if ((m = line.match(/^PEMBAHASAN\s*:\s*(.*)/i))) {
+            q.Discussion = m[1].trim();
+            section = 'DISC';
+            continue;
+          }
+          if ((m = line.match(/^PASANGAN[_\s]*(\d+)\s*:\s*(.+)/i))) {
+            q.QuestionType = 'MENJODOHKAN';
+            const parts = m[2].split(/\s*=>\s*|\s*\|\s*/);
+            q.Options.push({ OptionLabel: m[1], OptionText: (parts[0] || '').trim(), OptionImageURL: lineImg, PairText: (parts[1] || '').trim(), IsCorrect: true });
+            section = 'OPT';
+            continue;
+          }
+          if ((m = line.match(/^PERNYATAAN[_\s]*(\d+)\s*:\s*(.+)/i))) {
+            q.QuestionType = 'BENAR_SALAH';
+            const parts = m[2].split(/\s*=>\s*|\s*\|\s*/);
+            const ans = ['SALAH', 'S', 'FALSE'].includes((parts[1] || '').trim().toUpperCase()) ? 'SALAH' : 'BENAR';
+            q.Options.push({ OptionLabel: m[1], OptionText: (parts[0] || '').trim(), OptionImageURL: lineImg, PairText: ans, IsCorrect: ans === 'BENAR' });
+            section = 'OPT';
+            continue;
+          }
+          if ((m = line.match(/^([A-F])[\.\)]\s*(.+)/i))) {
+            q.Options.push({
+              OptionLabel: m[1].toUpperCase(),
+              OptionText: m[2].trim(),
+              OptionImageURL: lineImg,
+              PairText: '',
+              IsCorrect: false
+            });
+            section = 'OPT';
+            continue;
+          }
+
+          if (section === 'Q') {
+            const cleanLine = line.replace(/^\d+[\.\)]\s+/, '').replace(/^SOAL\s*:\s*/i, '');
+            q.QuestionText += (q.QuestionText ? '\n' : '') + cleanLine;
+            if (lineImg && !q.QuestionImageURL) q.QuestionImageURL = lineImg;
+          } else if (section === 'OPT' && q.Options.length > 0) {
+            q.Options[q.Options.length - 1].OptionText += ' ' + line;
+            if (lineImg) q.Options[q.Options.length - 1].OptionImageURL = lineImg;
+          } else if (section === 'DISC') {
+            q.Discussion += (q.Discussion ? ' ' : '') + line;
+          }
+        }
+
+        if (q.Options.length === 0 && q.QuestionType === 'PG') {
+          q.QuestionType = 'ESSAY';
+        }
+
+        const generatedKey = autoGenerateAnswerForQuestion(q, mode);
+        q.AnswerKeyRaw = generatedKey;
+
+        if (q.QuestionType === 'PG' || q.QuestionType === 'PGK') {
+          const keys = q.AnswerKeyRaw.split(/[\s,;]+/).filter(Boolean);
+          if (keys.length > 1) q.QuestionType = 'PGK';
+          q.Options.forEach(o => { o.IsCorrect = keys.includes(o.OptionLabel); });
+        }
+
+        q.errors = [];
+        if (!q.QuestionText && !q.QuestionImageURL) q.errors.push('Teks soal kosong.');
+        if ((q.QuestionType === 'PG' || q.QuestionType === 'PGK') && q.Options.length < 2) q.errors.push('Opsi jawaban kurang dari 2.');
+        if ((q.QuestionType === 'PG' || q.QuestionType === 'PGK') && !q.Options.some(o => o.IsCorrect)) q.errors.push('Kunci jawaban belum terisi.');
+        q.isValid = q.errors.length === 0;
+
+        return q;
+      });
+
+      document.getElementById('wordConvertedJsonOutput').value = JSON.stringify(parsedQuestions, null, 2);
+      const badge = document.getElementById('jsonConverterBadge');
+      if (badge) {
+        badge.className = 'badge badge-green';
+        badge.textContent = `${parsedQuestions.length} Soal JSON Siap`;
+      }
+      showToast(`Berhasil mengonversi ${parsedQuestions.length} soal ke JSON beserta kunci jawabannya!`, 'success');
+    }
+
+    function copyConvertedJsonOutput() {
+      const box = document.getElementById('wordConvertedJsonOutput');
+      if (!box || !box.value.trim()) {
+        showToast('Belum ada hasil JSON untuk disalin.', 'warning');
+        return;
+      }
+      navigator.clipboard.writeText(box.value).then(() => {
+        showToast('Kode JSON soal & kunci jawaban berhasil disalin ke clipboard!', 'success');
+      }).catch(() => {
+        box.select();
+        document.execCommand('copy');
+        showToast('Kode JSON disalin!', 'success');
+      });
+    }
+
+    function downloadConvertedJsonFile() {
+      const box = document.getElementById('wordConvertedJsonOutput');
+      if (!box || !box.value.trim()) {
+        showToast('Belum ada hasil JSON untuk diunduh.', 'warning');
+        return;
+      }
+      const blob = new Blob([box.value], { type: 'application/json;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Soal_CBT_JSON_${Date.now()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('File JSON soal berhasil diunduh!', 'success');
+    }
+
+    function pushConvertedJsonToPreview() {
+      const box = document.getElementById('wordConvertedJsonOutput');
+      if (!box || !box.value.trim()) {
+        showToast('Konversi soal ke JSON terlebih dahulu.', 'warning');
+        return;
+      }
+      try {
+        const parsed = JSON.parse(box.value);
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+          throw new Error('Format JSON harus berupa array soal.');
+        }
+        STATE.wordPreviewList = parsed;
+        renderWordPreviewTable();
+        document.getElementById('wordPreviewCard').classList.remove('hidden');
+        document.getElementById('wordPreviewCard').scrollIntoView({ behavior: 'smooth' });
+        showToast(`${parsed.length} soal dari JSON berhasil dimuat ke Preview Impor. Klik "Setujui & Simpan ke Bank Soal".`, 'success');
+      } catch (e) {
+        showToast('JSON tidak valid: ' + e.message, 'error');
       }
     }
 
